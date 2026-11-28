@@ -5,9 +5,10 @@ import { ArrowDown, ArrowRight, Gamepad2, Headphones, Menu, MessageCircle, Plus,
 import { CartDrawer } from '@/components/storefront/cart-drawer'
 import { ProductCard } from '@/components/storefront/product-card'
 import { products, type Product } from '@/lib/products'
+import { createWhatsAppLink } from '@/lib/contact'
 
 const categories = ['Tümü', 'Dijital Kod', 'Oyun Hesabı', 'Hizmet']
-const contactUrl = 'https://wa.me/?text=' + encodeURIComponent('Merhaba CAN MEDIA, @cankay4 üzerinden size ulaşıyorum.')
+const contactUrl = createWhatsAppLink()
 
 export function Storefront() {
   const [category, setCategory] = useState('Tümü')

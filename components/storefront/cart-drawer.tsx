@@ -2,7 +2,7 @@ import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
 import type { Product } from '@/lib/products'
 
 type CartItem = Product & { quantity: number }
-const SHOPIER_STORE_URL = 'https://www.shopier.com/'
+const SHOPIER_STORE_URL = process.env.NEXT_PUBLIC_SHOPIER_CHECKOUT_URL || 'https://www.shopier.com/'
 
 export function CartDrawer({ open, onClose, items, subtotal, onQuantity }: { open: boolean; onClose: () => void; items: CartItem[]; subtotal: number; onQuantity: (id: string, amount: number) => void }) {
   if (!open) return null
