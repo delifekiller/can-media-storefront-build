@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import { ArrowDown, ArrowRight, Gamepad2, Headphones, Menu, MessageCircle, Plus, Search, ShieldCheck, ShoppingBag, Sparkles, X, Zap } from 'lucide-react'
 import { CartDrawer } from '@/components/storefront/cart-drawer'
+import { ChatWidget } from '@/components/storefront/chat-widget'
 import { ProductCard } from '@/components/storefront/product-card'
 import { products, type Product } from '@/lib/products'
 import { createWhatsAppLink } from '@/lib/contact'
@@ -79,6 +80,7 @@ export function Storefront() {
       <footer className="site-footer"><a href="#anasayfa" className="brand"><span className="brand-mark">C<span>M</span></span><span className="brand-name">CAN<span>MEDIA</span></span></a><p>Dijital oyun dünyasında yanında.</p><div className="footer-links"><a href="#mesafeli">Mesafeli Satış</a><a href="#iade">İade Koşulları</a><a href="#gizlilik">Gizlilik</a><a href={contactUrl} target="_blank" rel="noreferrer">@cankay4</a></div><small>© {new Date().getFullYear()} CAN MEDIA. Tüm hakları saklıdır.</small></footer>
 
       <a className="whatsapp-float" href={contactUrl} target="_blank" rel="noreferrer" aria-label="WhatsApp üzerinden @cankay4 ile iletişime geç"><MessageCircle size={22}/><span>Yardım mı lazım?</span></a>
+      <ChatWidget />
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} items={cartItems} subtotal={subtotal} onQuantity={updateQuantity}/>
       {selected && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null) }}><section className="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title"><button className="icon-button modal-close" onClick={() => setSelected(null)} aria-label="Detayı kapat"><X/></button><div className={`product-visual ${selected.visual} detail-visual`}><span className="visual-orbit"/><span className="visual-symbol">{selected.symbol}</span><span className="visual-label">CAN MEDIA / DIGITAL</span></div><span className="product-category">{selected.category}</span><h2 id="detail-title">{selected.title}</h2><p>{selected.description}</p><div className="detail-bottom"><strong>{selected.price.toLocaleString('tr-TR')} ₺</strong><button className="button-primary" onClick={() => { addToCart(selected); setSelected(null); setCartOpen(true) }}>Sepete ekle <Plus size={17}/></button></div></section></div>}
     </main>

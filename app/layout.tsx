@@ -4,7 +4,7 @@ import './globals.css'
 
 export const metadata: Metadata = {
   title: 'CAN MEDIA — Dijital Oyun Marketi',
-  description: 'CAN MEDIA ile oyun deneyimini bir üst seviyeye taşı. Dijital ürünler, hızlı teslimat ve güvenli alışveriş.',
+  description: 'CAN MEDIA ile oyun deneyimini bir üst seviyeye taşı. Dijital ürünler, hızlı teslimat, güvenli alışveriş ve yapay zekâ destekli mağaza asistanı.',
   generator: 'v0.app',
   icons: {
     icon: [
