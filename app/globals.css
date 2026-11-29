@@ -112,3 +112,17 @@ a { color: inherit; text-decoration: none; }
 .cart-added-toast-copy span { overflow: hidden; color: #c2b4d6; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 @keyframes cart-toast-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 640px) { .cart-added-toast { top: 82px; right: 16px; } }
+@media (max-width: 640px) {
+  .site-header { height: auto; }
+  .header-inner { height: auto; min-height: 64px; flex-wrap: wrap; gap: 10px; padding-top: 9px; }
+  .brand { order: 1; }
+  .cart-trigger { order: 2; }
+  .mobile-menu { order: 3; }
+  .header-search { display: flex; order: 4; flex: 0 0 100%; width: 100%; margin: 0 0 10px; }
+  .header-search kbd { display: none; }
+  .header-search input { font-size: 13px; }
+}
+.products-section { scroll-margin-top: 96px; }
+.search-clear { display: grid; flex: 0 0 auto; place-items: center; padding: 3px; border: 0; border-radius: 5px; background: transparent; color: #a49aad; cursor: pointer; }
+.search-clear:hover { color: #f7f5ff; }
+.search-clear:focus-visible { outline: 2px solid #b18aff; outline-offset: 2px; }

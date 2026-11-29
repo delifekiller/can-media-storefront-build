@@ -12,6 +12,10 @@ const categories = ['Tümü', 'Dijital Kod', 'Oyun Hesabı', 'Hizmet']
 const contactUrl = createWhatsAppLink()
 const telegramUrl = createTelegramLink()
 
+function normalizeSearchText(value: string) {
+  return value.toLocaleLowerCase('tr-TR').replace(/ı/g, 'i').normalize('NFD').replace(/\p{Diacritic}/gu, '')
+}
+
 export function Storefront() {
   const [category, setCategory] = useState('Tümü')
   const [query, setQuery] = useState('')
@@ -20,12 +24,20 @@ export function Storefront() {
   const [selected, setSelected] = useState<Product | null>(null)
   const [addedProduct, setAddedProduct] = useState<Product | null>(null)
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const searchInputRef = useRef<HTMLInputElement>(null)
 
   const visibleProducts = useMemo(() => products.filter((product) => {
     const matchesCategory = category === 'Tümü' || product.category === category
-    const matchesQuery = `${product.title} ${product.description} ${product.category}`.toLocaleLowerCase('tr').includes(query.toLocaleLowerCase('tr'))
+    const searchableText = normalizeSearchText(`${product.title} ${product.description} ${product.category}`)
+    const matchesQuery = searchableText.includes(normalizeSearchText(query.trim()))
     return matchesCategory && matchesQuery
   }), [category, query])
+
+  const handleSearch = (value: string) => {
+    setQuery(value)
+    setCategory('Tümü')
+    if (value.trim()) document.getElementById('urunler')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   const cartItems = products.filter((product) => cart[product.id]).map((product) => ({ ...product, quantity: cart[product.id] }))
   const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0)
@@ -72,6 +84,18 @@ export function Storefront() {
     if (toastTimer.current) clearTimeout(toastTimer.current)
   }, [])
 
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        searchInputRef.current?.focus()
+      }
+    }
+
+    window.addEventListener('keydown', handleShortcut)
+    return () => window.removeEventListener('keydown', handleShortcut)
+  }, [])
+
   return (
     <main className="min-h-screen overflow-hidden bg-[#09090d] text-white">
       <div className="announcement"><span className="announcement-dot" /> Dijital dünyana hoş geldin <span className="announcement-divider" /> Güvenli alışveriş, anında teslimat</div>
@@ -81,7 +105,7 @@ export function Storefront() {
           <nav className="desktop-nav" aria-label="Ana navigasyon">
             <a className="nav-active" href="#urunler">Mağaza</a><a href="#neden-biz">Neden biz?</a><a href="#sanal-numara">Sanal numara</a><a href="#iletisim">İletişim</a>
           </nav>
-          <label className="header-search"><Search size={16} aria-hidden="true"/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ürün ara..." aria-label="Ürün ara"/><kbd>⌘ K</kbd></label>
+          <label className="header-search"><Search size={16} aria-hidden="true"/><input ref={searchInputRef} type="search" value={query} onChange={(event) => handleSearch(event.target.value)} placeholder="Ürün ara..." aria-label="Ürün ara" aria-controls="product-results"/><kbd>Ctrl / ⌘ K</kbd>{query && <button className="search-clear" type="button" onClick={() => handleSearch('')} aria-label="Aramayı temizle"><X size={14}/></button>}</label>
           <button className="cart-trigger" onClick={() => setCartOpen(true)} aria-label={`Sepeti aç, ${cartCount} ürün`}><ShoppingBag size={18}/><span className="cart-label">Sepet</span><span className="cart-count">{cartCount}</span></button>
           <a className="header-contact" href={contactUrl} target="_blank" rel="noreferrer"><img className="whatsapp-logo" src="/whatsapp-logo.svg" alt=""/><span>WhatsApp</span></a><a className="header-telegram" href={telegramUrl} target="_blank" rel="noreferrer" aria-label="Telegram iletişim"><Send size={15}/><span>Telegram</span></a>
           <button className="mobile-menu" aria-label="Ürünlere git" onClick={() => document.getElementById('urunler')?.scrollIntoView({ behavior: 'smooth' })}><Menu/></button>
@@ -119,8 +143,8 @@ export function Storefront() {
 
       <section className="products-section" id="urunler">
         <div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-dash"/> CAN MEDIA SEÇKİSİ</div><h2>Öne çıkan <span>ürünler.</span></h2><p>Oyun deneyimini tamamlayacak dijital favorilerini keşfet.</p></div><a className="all-products" href="#urunler">Tüm ürünler <ArrowRight size={16}/></a></div>
-        <div className="product-toolbar"><div className="category-tabs" role="tablist" aria-label="Ürün kategorileri">{categories.map((item) => <button key={item} role="tab" aria-selected={category === item} className={category === item ? 'category-tab active' : 'category-tab'} onClick={() => setCategory(item)}>{item}</button>)}</div><span className="result-count">{visibleProducts.length} ürün</span></div>
-        {visibleProducts.length ? <div className="product-grid">{visibleProducts.map((product) => <ProductCard key={product.id} product={product} onAdd={addToCart} onDetails={setSelected}/>)}</div> : <div className="empty-results"><Search size={24}/><p>Aramana uygun ürün bulamadık.</p><button onClick={() => { setQuery(''); setCategory('Tümü') }}>Filtreleri temizle</button></div>}
+        <div className="product-toolbar"><div className="category-tabs" role="tablist" aria-label="Ürün kategorileri">{categories.map((item) => <button key={item} role="tab" aria-selected={category === item} className={category === item ? 'category-tab active' : 'category-tab'} onClick={() => setCategory(item)}>{item}</button>)}</div><span className="result-count" aria-live="polite">{visibleProducts.length} ürün{query.trim() && ` · “${query.trim()}” için`}</span></div>
+        {visibleProducts.length ? <div className="product-grid" id="product-results">{visibleProducts.map((product) => <ProductCard key={product.id} product={product} onAdd={addToCart} onDetails={setSelected}/>)}</div> : <div className="empty-results" id="product-results"><Search size={24}/><p>“{query}” için ürün bulamadık.</p><button onClick={() => handleSearch('')}>Aramayı temizle</button></div>}
       </section>
 
       <section className="virtual-numbers-section" id="sanal-numara" aria-labelledby="virtual-numbers-title"><div className="virtual-numbers-card"><div className="virtual-number-icon"><Globe2 size={24}/></div><div className="virtual-number-copy"><div className="eyebrow"><span className="eyebrow-dash"/> YAKINDA</div><h2 id="virtual-numbers-title">Sanal numara kataloğu</h2><p>Ülke ve hizmet seçenekleri sağlayıcı API’si bağlandığında burada canlı olarak listelenecek. Şimdilik katalogda doğrulanmış stok veya fiyat gösterilmiyor.</p></div><span className="virtual-number-status"><i/> API bağlantısı bekleniyor</span></div></section>
