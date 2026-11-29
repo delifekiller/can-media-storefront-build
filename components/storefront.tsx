@@ -13,7 +13,7 @@ const contactUrl = createWhatsAppLink()
 const telegramUrl = createTelegramLink()
 
 function normalizeSearchText(value: string) {
-  return value.toLocaleLowerCase('tr-TR').replace(/ı/g, 'i').normalize('NFD').replace(/\p{Diacritic}/gu, '')
+  return value.toLocaleLowerCase('tr-TR').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 }
 
 export function Storefront() {
