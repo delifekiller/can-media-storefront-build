@@ -122,7 +122,7 @@ export function AuthForm({ mode, callbackURL }: AuthFormProps) {
             {isSignUp ? 'Giriş yap' : 'Hesap oluştur'}
           </Link>
         </p>}
-        <p className="auth-security"><ShieldCheck size={13} /> E-posta doğrulaması ve güvenli oturum koruması etkindir.</p>
+        <p className="auth-security"><ShieldCheck size={13} /> SMS doğrulaması gerekmez. E-posta doğrulaması ve güvenli oturum koruması etkindir.</p>
       </section>
     </main>
   )

@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 import { and, eq, or, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { paymentTransactions, users } from '@/lib/db/schema'
+import { isBalancePackageAmount } from '@/lib/balance-packages'
 import { readLimitedBody, RequestBodyTooLargeError } from '@/lib/read-limited-body'
 
 export const runtime = 'nodejs'
@@ -117,7 +118,7 @@ export async function POST(request: Request) {
   const noteValue = payload.note ?? payload.order_note ?? payload.orderNote
   const orderNote = typeof noteValue === 'string' ? noteValue.slice(0, 2_000).trim() : ''
   if (!isSuccessfulPayment(payload.status)) return new Response('payment not successful', { status: 400 })
-  if (!orderId || !buyerEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(buyerEmail) || !amount) {
+  if (!orderId || !buyerEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(buyerEmail) || !amount || !isBalancePackageAmount(amount)) {
     return new Response('invalid payload', { status: 400 })
   }
   const noteIdentifier = orderNote

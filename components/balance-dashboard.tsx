@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ArrowLeft, ArrowUpRight, Award, Clock3, Medal, ShieldCheck, Sparkles, Trophy, WalletCards } from 'lucide-react'
 import { SignOutButton } from '@/components/sign-out-button'
+import { balancePackages } from '@/lib/balance-packages'
 
 type BalanceAccount = {
   email: string
@@ -38,8 +39,6 @@ const paymentBadges = [
   { title: 'Sadık müşteri', target: 10, icon: Trophy },
   { title: 'Efsanevi müşteri', target: 25, icon: Award },
 ]
-
-const balancePackages = [50, 100, 300, 500, 1_000]
 
 function getShopierUrl() {
   const fallback = 'https://www.shopier.com/canmediashop'
@@ -142,10 +141,11 @@ export function BalanceDashboard({
             <p>Shopier&apos;da aynı tutardaki bakiye ürününü seç.</p>
           </div>
           <div className="balance-package-grid">
-            {balancePackages.map((amount) => <article className={`balance-package ${amount === 300 ? 'balance-package-popular' : ''}`} key={amount}>
-              {amount === 300 && <span className="popular-badge">EN POPÜLER</span>}
+            {balancePackages.map((balancePackage) => <article className={`balance-package ${balancePackage.amount === 300 ? 'balance-package-popular' : ''}`} key={balancePackage.amount}>
+              {balancePackage.amount === 300 && <span className="popular-badge">EN POPÜLER</span>}
               <span className="package-label">BAKİYE PAKETİ</span>
-              <strong>{amount.toLocaleString('tr-TR')} <small>₺</small></strong>
+              <strong>{balancePackage.amount.toLocaleString('tr-TR')} <small>₺</small></strong>
+              <p className="package-description">{balancePackage.description}</p>
               <a href={shopierUrl} target="_blank" rel="noopener noreferrer" className="button-primary package-button">
                 Shopier ile hemen yükle <ArrowUpRight size={15} />
               </a>
