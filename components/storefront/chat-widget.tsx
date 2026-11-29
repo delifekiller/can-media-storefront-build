@@ -4,9 +4,10 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { useChat } from '@ai-sdk/react'
 import { DefaultChatTransport } from 'ai'
 import { ArrowUp, Bot, MessageCircle, Minus, Sparkles, X } from 'lucide-react'
-import { createWhatsAppLink } from '@/lib/contact'
+import { createTelegramLink, createWhatsAppLink } from '@/lib/contact'
 
 const contactUrl = createWhatsAppLink()
+const telegramUrl = createTelegramLink()
 const suggestions = ['Hangi ürünler var?', 'Shopier ile nasıl ödeme yaparım?', 'Bir ürün hakkında bilgi ver']
 
 export function ChatWidget() {
@@ -58,7 +59,7 @@ export function ChatWidget() {
           <div className="chat-message-bubble">{message.parts.map((part, index) => part.type === 'text' ? <span key={`${message.id}-${index}`}>{part.text}</span> : null)}</div>
         </div>)}
         {isBusy && <div className="chat-typing" aria-label="CAN MEDIA yanıt yazıyor"><i/><i/><i/></div>}
-        {error && <div className="chat-error" role="alert"><span>Yanıt alınamadı. Yeniden deneyebilir ya da WhatsApp&apos;tan bize yazabilirsin.</span><div className="chat-error-actions"><button type="button" onClick={() => regenerate()}>Tekrar dene</button><a href={contactUrl} target="_blank" rel="noreferrer">WhatsApp desteği</a></div></div>}
+        {error && <div className="chat-error" role="alert"><span>Yanıt alınamadı. Yeniden deneyebilir ya da destek için bize yazabilirsin.</span><div className="chat-error-actions"><button type="button" onClick={() => regenerate()}>Tekrar dene</button><a href={contactUrl} target="_blank" rel="noreferrer">WhatsApp desteği</a><a href={telegramUrl} target="_blank" rel="noreferrer">Telegram desteği</a></div></div>}
         <div ref={bottomRef}/>
       </div>
 

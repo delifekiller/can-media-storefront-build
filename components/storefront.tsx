@@ -1,15 +1,16 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { ArrowDown, ArrowRight, Gamepad2, Headphones, Menu, MessageCircle, Plus, Search, ShieldCheck, ShoppingBag, Sparkles, X, Zap } from 'lucide-react'
+import { ArrowDown, ArrowRight, Gamepad2, Headphones, Menu, MessageCircle, Plus, Search, Send, ShieldCheck, ShoppingBag, Sparkles, X, Zap } from 'lucide-react'
 import { CartDrawer } from '@/components/storefront/cart-drawer'
 import { ChatWidget } from '@/components/storefront/chat-widget'
 import { ProductCard } from '@/components/storefront/product-card'
 import { products, type Product } from '@/lib/products'
-import { createWhatsAppLink } from '@/lib/contact'
+import { createTelegramLink, createWhatsAppLink } from '@/lib/contact'
 
 const categories = ['Tümü', 'Dijital Kod', 'Oyun Hesabı', 'Hizmet']
 const contactUrl = createWhatsAppLink()
+const telegramUrl = createTelegramLink()
 
 export function Storefront() {
   const [category, setCategory] = useState('Tümü')
@@ -75,9 +76,9 @@ export function Storefront() {
         {visibleProducts.length ? <div className="product-grid">{visibleProducts.map((product) => <ProductCard key={product.id} product={product} onAdd={addToCart} onDetails={setSelected}/>)}</div> : <div className="empty-results"><Search size={24}/><p>Aramana uygun ürün bulamadık.</p><button onClick={() => { setQuery(''); setCategory('Tümü') }}>Filtreleri temizle</button></div>}
       </section>
 
-      <section className="contact-banner" id="iletisim"><div className="contact-orb" aria-hidden="true"/><div><div className="eyebrow"><span className="eyebrow-dash"/> BİR MESAJ KADAR YAKIN</div><h2>Aklında bir şey mi var?</h2><p>Sana yardımcı olmaktan mutluluk duyarız. @cankay4 üzerinden bize yaz.</p></div><a href={contactUrl} target="_blank" rel="noreferrer" className="button-primary">WhatsApp&apos;tan yaz <MessageCircle size={17}/></a></section>
+      <section className="contact-banner" id="iletisim"><div className="contact-orb" aria-hidden="true"/><div><div className="eyebrow"><span className="eyebrow-dash"/> BİR MESAJ KADAR YAKIN</div><h2>Aklında bir şey mi var?</h2><p>WhatsApp veya Telegram üzerinden bize yaz.</p></div><div className="contact-actions"><a href={contactUrl} target="_blank" rel="noreferrer" className="button-primary">WhatsApp&apos;tan yaz <MessageCircle size={17}/></a><a href={telegramUrl} target="_blank" rel="noreferrer" className="button-telegram">Telegram&apos;dan yaz <Send size={17}/></a></div></section>
 
-      <footer className="site-footer"><a href="#anasayfa" className="brand"><span className="brand-mark">C<span>M</span></span><span className="brand-name">CAN<span>MEDIA</span></span></a><p>Dijital oyun dünyasında yanında.</p><div className="footer-links"><a href="#mesafeli">Mesafeli Satış</a><a href="#iade">İade Koşulları</a><a href="#gizlilik">Gizlilik</a><a href={contactUrl} target="_blank" rel="noreferrer">@cankay4</a></div><small>© {new Date().getFullYear()} CAN MEDIA. Tüm hakları saklıdır.</small></footer>
+      <footer className="site-footer"><a href="#anasayfa" className="brand"><span className="brand-mark">C<span>M</span></span><span className="brand-name">CAN<span>MEDIA</span></span></a><p>Dijital oyun dünyasında yanında.</p><div className="footer-links"><a href="#mesafeli">Mesafeli Satış</a><a href="#iade">İade Koşulları</a><a href="#gizlilik">Gizlilik</a><a href={contactUrl} target="_blank" rel="noreferrer">WhatsApp</a><a href={telegramUrl} target="_blank" rel="noreferrer">Telegram</a></div><small>© {new Date().getFullYear()} CAN MEDIA. Tüm hakları saklıdır.</small></footer>
 
       <a className="whatsapp-float" href={contactUrl} target="_blank" rel="noreferrer" aria-label="WhatsApp üzerinden @cankay4 ile iletişime geç"><MessageCircle size={22}/><span>Yardım mı lazım?</span></a>
       <ChatWidget />

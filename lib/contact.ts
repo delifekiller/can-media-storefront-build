@@ -1,3 +1,9 @@
+const telegramPhoneNumber = '12137298913'
+
+export function createTelegramLink() {
+  return `https://t.me/+${telegramPhoneNumber}`
+}
+
 export function createWhatsAppLink(productTitle?: string) {
   const phoneNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(/\D/g, '')
   const message = productTitle
