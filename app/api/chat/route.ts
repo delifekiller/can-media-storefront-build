@@ -1,4 +1,4 @@
-import { convertToModelMessages, createUIMessageStreamResponse, streamText, toUIMessageStream, type UIMessage } from 'ai'
+import { convertToModelMessages, createGateway, createUIMessageStreamResponse, streamText, toUIMessageStream, type UIMessage } from 'ai'
 import { products } from '@/lib/products'
 
 export const maxDuration = 30
@@ -58,8 +58,14 @@ export async function POST(request: Request) {
     parts: message.parts.filter((part) => part.type === 'text' && 'text' in part && typeof part.text === 'string'),
   })) as UIMessage[]
 
+  const gatewayApiKey = process.env.VERCEL_AI_GATEWAY_KEY
+  if (!gatewayApiKey) {
+    return Response.json({ error: 'Sohbet şu anda kullanılamıyor.' }, { status: 503 })
+  }
+
+  const gateway = createGateway({ apiKey: gatewayApiKey })
   const result = streamText({
-    model: 'openai/gpt-4.1-mini',
+    model: gateway('openai/gpt-4.1-mini'),
     instructions,
     messages: await convertToModelMessages(safeMessages),
     maxOutputTokens: 450,
