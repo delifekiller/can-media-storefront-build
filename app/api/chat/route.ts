@@ -41,9 +41,29 @@ function isValidMessageList(value: unknown): value is UIMessage[] {
 }
 
 export async function POST(request: Request) {
+  const origin = request.headers.get('origin')
+  if (origin) {
+    try {
+      if (new URL(origin).origin !== new URL(request.url).origin) {
+        return Response.json({ error: 'Bu istek kaynağına izin verilmiyor.' }, { status: 403 })
+      }
+    } catch {
+      return Response.json({ error: 'İstek kaynağı geçersiz.' }, { status: 400 })
+    }
+  }
+
+  const contentLength = Number(request.headers.get('content-length') ?? 0)
+  if (contentLength > 32_000) {
+    return Response.json({ error: 'İstek boyutu sınırı aşıldı.' }, { status: 413 })
+  }
+
   let body: unknown
   try {
-    body = await request.json()
+    const rawBody = await request.text()
+    if (new TextEncoder().encode(rawBody).byteLength > 32_000) {
+      return Response.json({ error: 'İstek boyutu sınırı aşıldı.' }, { status: 413 })
+    }
+    body = JSON.parse(rawBody)
   } catch {
     return Response.json({ error: 'Geçerli bir sohbet isteği gönderin.' }, { status: 400 })
   }
@@ -64,13 +84,10 @@ export async function POST(request: Request) {
   }
 
   const result = streamText({
-    model: google('gemini-4-hydrogen'),
+    model: google('gemini-3.8-flash'),
     instructions,
     messages: await convertToModelMessages(safeMessages),
-    maxOutputTokens: 2048,
-    providerOptions: {
-      google: { thinkingConfig: { thinkingLevel: 'low' } },
-    },
+    maxOutputTokens: 512,
     abortSignal: request.signal,
     onError({ error }) {
       console.error('[CAN MEDIA chat] AI response failed:', error)
