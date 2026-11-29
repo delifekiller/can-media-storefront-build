@@ -67,7 +67,10 @@ export async function POST(request: Request) {
     model: google('gemini-4-hydrogen'),
     instructions,
     messages: await convertToModelMessages(safeMessages),
-    maxOutputTokens: 450,
+    maxOutputTokens: 2048,
+    providerOptions: {
+      google: { thinkingConfig: { thinkingLevel: 'low' } },
+    },
     abortSignal: request.signal,
     onError({ error }) {
       console.error('[CAN MEDIA chat] AI response failed:', error)
