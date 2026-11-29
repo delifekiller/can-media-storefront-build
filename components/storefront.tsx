@@ -1,7 +1,7 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import { ArrowRight, Gamepad2, Globe2, Headphones, Menu, Plus, Search, Send, ShieldCheck, ShoppingBag, Sparkles, Star, X, Zap } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { ArrowRight, Check, Gamepad2, Globe2, Headphones, Menu, Plus, Search, Send, ShieldCheck, ShoppingBag, Sparkles, Star, X, Zap } from 'lucide-react'
 import { CartDrawer } from '@/components/storefront/cart-drawer'
 import { ChatWidget } from '@/components/storefront/chat-widget'
 import { ProductCard } from '@/components/storefront/product-card'
@@ -18,6 +18,8 @@ export function Storefront() {
   const [cart, setCart] = useState<Record<string, number>>({})
   const [cartOpen, setCartOpen] = useState(false)
   const [selected, setSelected] = useState<Product | null>(null)
+  const [addedProduct, setAddedProduct] = useState<Product | null>(null)
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const visibleProducts = useMemo(() => products.filter((product) => {
     const matchesCategory = category === 'Tümü' || product.category === category
@@ -37,7 +39,38 @@ export function Storefront() {
     }
     return { ...current, [id]: nextQuantity }
   })
-  const addToCart = (product: Product) => setCart((current) => ({ ...current, [product.id]: (current[product.id] ?? 0) + 1 }))
+  const addToCart = (product: Product) => {
+    setCart((current) => ({ ...current, [product.id]: (current[product.id] ?? 0) + 1 }))
+    setAddedProduct(product)
+    if (toastTimer.current) clearTimeout(toastTimer.current)
+    toastTimer.current = setTimeout(() => setAddedProduct(null), 2800)
+
+    try {
+      const audioContext = new window.AudioContext()
+      const playTone = (frequency: number, startAt: number) => {
+        const oscillator = audioContext.createOscillator()
+        const gain = audioContext.createGain()
+        oscillator.type = 'sine'
+        oscillator.frequency.value = frequency
+        gain.gain.setValueAtTime(0.0001, startAt)
+        gain.gain.exponentialRampToValueAtTime(0.12, startAt + 0.02)
+        gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.18)
+        oscillator.connect(gain)
+        gain.connect(audioContext.destination)
+        oscillator.start(startAt)
+        oscillator.stop(startAt + 0.19)
+      }
+      playTone(587.33, audioContext.currentTime)
+      playTone(783.99, audioContext.currentTime + 0.11)
+      window.setTimeout(() => void audioContext.close(), 500)
+    } catch {
+      // Audio is optional; the visual confirmation still appears when unavailable.
+    }
+  }
+
+  useEffect(() => () => {
+    if (toastTimer.current) clearTimeout(toastTimer.current)
+  }, [])
 
   return (
     <main className="min-h-screen overflow-hidden bg-[#09090d] text-white">
@@ -96,6 +129,7 @@ export function Storefront() {
       <footer className="site-footer"><a href="#anasayfa" className="brand"><span className="brand-mark">CM</span><span className="brand-name">CAN<span>MEDIA</span></span></a><p>Dijital oyun dünyasında yanında.</p><div className="footer-links"><a href="#mesafeli">Mesafeli Satış</a><a href="#iade">İade Koşulları</a><a href="#gizlilik">Gizlilik</a><a href={contactUrl} target="_blank" rel="noreferrer"><img className="whatsapp-logo" src="/whatsapp-logo.svg" alt=""/> WhatsApp</a><a href={telegramUrl} target="_blank" rel="noreferrer">Telegram</a></div><small>© {new Date().getFullYear()} CAN MEDIA. Tüm hakları saklıdır.</small></footer>
 
       <a className="whatsapp-float" href={contactUrl} target="_blank" rel="noreferrer" aria-label="WhatsApp üzerinden @cankay4 ile iletişime geç"><img className="whatsapp-logo" src="/whatsapp-logo.svg" alt=""/><span>Yardım mı lazım?</span></a>
+      {addedProduct && <div className="cart-added-toast" role="status" aria-live="polite"><span className="cart-added-toast-icon"><Check aria-hidden="true"/></span><span className="cart-added-toast-copy"><strong>Sepete eklendi</strong><span>{addedProduct.title} sepetinde</span></span></div>}
       <ChatWidget />
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} items={cartItems} subtotal={subtotal} onQuantity={updateQuantity} onPurchaseComplete={() => setCart({})}/>
       {selected && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null) }}><section className="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title"><button className="icon-button modal-close" onClick={() => setSelected(null)} aria-label="Detayı kapat"><X/></button><div className={`product-visual ${selected.visual} detail-visual`}><span className="visual-orbit"/><span className="visual-symbol">{selected.symbol}</span><span className="visual-label">CAN MEDIA / DIGITAL</span></div><span className="product-category">{selected.category}</span><h2 id="detail-title">{selected.title}</h2><p>{selected.description}</p><div className="detail-bottom"><strong>{selected.price.toLocaleString('tr-TR')} ₺</strong><button className="button-primary" onClick={() => { addToCart(selected); setSelected(null); setCartOpen(true) }}>Sepete ekle <Plus size={17}/></button></div></section></div>}
