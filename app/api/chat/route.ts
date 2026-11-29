@@ -118,7 +118,7 @@ export async function POST(request: Request) {
   }
 
   const result = streamText({
-    model: google('gemini-3.8-flash'),
+    model: google('gemini-3.1-flash-lite'),
     instructions,
     messages: await convertToModelMessages(safeMessages),
     maxOutputTokens: 512,
