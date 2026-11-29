@@ -68,7 +68,19 @@ export function Storefront() {
         <div className="hero-bottom"><div className="scroll-hint"><span className="scroll-line"/> Keşfetmeye başla</div><div className="hero-index">01 <span>/</span> 03</div></div>
       </section>
 
-      <section className="trust-strip" id="neden-biz" aria-label="Mağaza avantajları"><div><Zap/><span><strong>Anında teslimat</strong><small>Hızlı ve pratik</small></span></div><div><ShieldCheck/><span><strong>Güvenli alışveriş</strong><small>Gönül rahatlığıyla</small></span></div><div><Headphones/><span><strong>Her zaman destek</strong><small>Yanınızda bir ekip</small></span></div><div><Gamepad2/><span><strong>Özenle seçilmiş</strong><small>Kaliteli dijital ürünler</small></span></div></section>
+      <section className="why-section" id="neden-biz" aria-labelledby="why-title">
+        <header className="why-heading">
+          <div className="eyebrow"><span className="eyebrow-dash"/> CAN MEDIA HAKKINDA</div>
+          <h2 id="why-title">Hızlı doğrulama, <span>şeffaf kurallar.</span></h2>
+        </header>
+        <section className="trust-strip" aria-label="Mağaza avantajları"><div><Zap/><span><strong>Anında teslimat</strong><small>Hızlı ve pratik</small></span></div><div><ShieldCheck/><span><strong>Güvenli alışveriş</strong><small>Gönül rahatlığıyla</small></span></div><div><Headphones/><span><strong>Her zaman destek</strong><small>Yanınızda bir ekip</small></span></div><div><Gamepad2/><span><strong>Özenle seçilmiş</strong><small>Kaliteli dijital ürünler</small></span></div></section>
+        <div className="why-grid">
+          <article className="why-card"><span className="why-card-index">01 / HIZ</span><h3>Saniyeler İçinde Otomatik Kod İletimi</h3><p>Numaranı seçtiğin anda işlem başlar, doğrulama SMS&apos;i sisteme düştüğü an kod bekletilmeden ekranına yansır. Manuel uğraş veya karmaşık adımlar olmadan ihtiyacın olan kodu hızlıca alırsın.</p></article>
+          <article className="why-card"><span className="why-card-index">02 / GÜVEN</span><h3>Net Kural, Şeffaf Bakiye Koruması</h3><p>Doğrulama kodu ekranına düştüğü anda iptal hakkı kilitlenir; kod gelmezse, numara kullanılamaz durumdaysa veya 5 dakikalık süre dolarsa kesilen TL tutarı bakiyene tek seferde ve eksiksiz iade edilir. Süre ve iade kuralları sunucu üzerinden kontrol edilir, sürpriz kesinti yaşanmaz.</p></article>
+          <article className="why-card"><span className="why-card-index">03 / SEÇENEK</span><h3>Tek Panelde Geniş Uygulama ve Ülke Seçeneği</h3><p>Farklı platformlar ve ülkeler için ayrı ayrı sitelerde zaman kaybetmeden tek bir ekran üzerinden işlem yapabilirsin. Popüler servislerin yanı sıra farklı ihtiyaçlara yönelik seçenekleri tek cüzdandan yönetirsin.</p></article>
+          <article className="why-card"><span className="why-card-index">04 / BAKİYE</span><h3>Ortak TL Bakiye ile Kesintisiz Kullanım</h3><p>Yüklediğin TL bakiyesini hem SMS onay işlemlerinde hem de sosyal medya paketlerinde tek cüzdan üzerinden kolayca kullanabilirsin. Bakiyen her zaman net görünür, yaptığın her işlem kayıt altında tutulur.</p></article>
+        </div>
+      </section>
 
       <section className="balance-feature" aria-labelledby="balance-title"><img src="/balance-promo.png" alt="CAN MEDIA 300 TL dijital içerik bakiyesi tanıtım görseli"/><div><div className="eyebrow"><span className="eyebrow-dash"/> SHOPIER BAKİYE DESTEĞİ</div><h2 id="balance-title">Bakiyeni kolayca yükle.</h2><p>Shopier bakiyesi ve ödeme adımları hakkında bilgi almak için destek ekibimize ulaş.</p><a className="button-primary" href="/bakiye-yukle">Bakiyeni yükle <ArrowRight size={17}/></a></div></section>
 
