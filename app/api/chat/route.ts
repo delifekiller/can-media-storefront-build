@@ -1,6 +1,11 @@
+import { createHash } from 'node:crypto'
 import { google } from '@ai-sdk/google'
+import { sql } from 'drizzle-orm'
 import { convertToModelMessages, createUIMessageStreamResponse, streamText, toUIMessageStream, type UIMessage } from 'ai'
+import { db } from '@/lib/db'
+import { apiRateLimits } from '@/lib/db/schema'
 import { products } from '@/lib/products'
+import { readLimitedBody, RequestBodyTooLargeError } from '@/lib/read-limited-body'
 
 export const maxDuration = 30
 
@@ -42,14 +47,43 @@ function isValidMessageList(value: unknown): value is UIMessage[] {
 
 export async function POST(request: Request) {
   const origin = request.headers.get('origin')
-  if (origin) {
-    try {
-      if (new URL(origin).origin !== new URL(request.url).origin) {
-        return Response.json({ error: 'Bu istek kaynağına izin verilmiyor.' }, { status: 403 })
-      }
-    } catch {
-      return Response.json({ error: 'İstek kaynağı geçersiz.' }, { status: 400 })
+  if (!origin) return Response.json({ error: 'İstek kaynağı eksik.' }, { status: 403 })
+  try {
+    if (new URL(origin).origin !== new URL(request.url).origin) {
+      return Response.json({ error: 'Bu istek kaynağına izin verilmiyor.' }, { status: 403 })
     }
+  } catch {
+    return Response.json({ error: 'İstek kaynağı geçersiz.' }, { status: 400 })
+  }
+
+  const forwardedFor = request.headers.get('x-forwarded-for')
+  const clientIp = request.headers.get('x-real-ip')?.trim() || forwardedFor?.split(',').at(-1)?.trim() || 'unknown'
+  const bucketKey = `chat:${createHash('sha256').update(clientIp).digest('hex')}`
+  const now = new Date()
+  const windowStart = new Date(Math.floor(now.getTime() / 60_000) * 60_000)
+
+  try {
+    const [bucket] = await db
+      .insert(apiRateLimits)
+      .values({ bucketKey, count: 1, windowStart })
+      .onConflictDoUpdate({
+        target: apiRateLimits.bucketKey,
+        set: {
+          count: sql`CASE WHEN ${apiRateLimits.windowStart} >= ${windowStart} THEN ${apiRateLimits.count} + 1 ELSE 1 END`,
+          windowStart: sql`CASE WHEN ${apiRateLimits.windowStart} >= ${windowStart} THEN ${apiRateLimits.windowStart} ELSE ${windowStart} END`,
+        },
+      })
+      .returning({ count: apiRateLimits.count })
+
+    if (bucket.count > 15) {
+      return Response.json(
+        { error: 'Çok sık mesaj gönderildi. Lütfen bir dakika sonra yeniden deneyin.' },
+        { status: 429, headers: { 'Retry-After': String(60 - now.getSeconds()) } },
+      )
+    }
+  } catch (error) {
+    console.error('[CAN MEDIA chat] Rate limit check failed:', error)
+    return Response.json({ error: 'Sohbet şu anda kullanılamıyor.' }, { status: 503 })
   }
 
   const contentLength = Number(request.headers.get('content-length') ?? 0)
@@ -59,12 +93,12 @@ export async function POST(request: Request) {
 
   let body: unknown
   try {
-    const rawBody = await request.text()
-    if (new TextEncoder().encode(rawBody).byteLength > 32_000) {
+    const rawBody = await readLimitedBody(request, 32_000)
+    body = JSON.parse(rawBody.toString('utf8'))
+  } catch (error) {
+    if (error instanceof RequestBodyTooLargeError) {
       return Response.json({ error: 'İstek boyutu sınırı aşıldı.' }, { status: 413 })
     }
-    body = JSON.parse(rawBody)
-  } catch {
     return Response.json({ error: 'Geçerli bir sohbet isteği gönderin.' }, { status: 400 })
   }
 

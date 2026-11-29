@@ -11,7 +11,6 @@ import { createTelegramLink, createWhatsAppLink } from '@/lib/contact'
 const categories = ['Tümü', 'Dijital Kod', 'Oyun Hesabı', 'Hizmet']
 const contactUrl = createWhatsAppLink()
 const telegramUrl = createTelegramLink()
-const shopierStoreUrl = process.env.NEXT_PUBLIC_SHOPIER_STORE_URL || 'https://www.shopier.com/'
 
 export function Storefront() {
   const [category, setCategory] = useState('Tümü')
@@ -71,7 +70,7 @@ export function Storefront() {
 
       <section className="trust-strip" id="neden-biz" aria-label="Mağaza avantajları"><div><Zap/><span><strong>Anında teslimat</strong><small>Hızlı ve pratik</small></span></div><div><ShieldCheck/><span><strong>Güvenli alışveriş</strong><small>Gönül rahatlığıyla</small></span></div><div><Headphones/><span><strong>Her zaman destek</strong><small>Yanınızda bir ekip</small></span></div><div><Gamepad2/><span><strong>Özenle seçilmiş</strong><small>Kaliteli dijital ürünler</small></span></div></section>
 
-      <section className="balance-feature" aria-labelledby="balance-title"><img src="/balance-promo.png" alt="CAN MEDIA 300 TL dijital içerik bakiyesi tanıtım görseli"/><div><div className="eyebrow"><span className="eyebrow-dash"/> SHOPIER BAKİYE DESTEĞİ</div><h2 id="balance-title">Bakiyeni kolayca yükle.</h2><p>Shopier bakiyesi ve ödeme adımları hakkında bilgi almak için destek ekibimize ulaş.</p><a className="button-primary" href={shopierStoreUrl} target="_blank" rel="noreferrer">Shopier&apos;da bakiyeni yükle <ArrowRight size={17}/></a></div></section>
+      <section className="balance-feature" aria-labelledby="balance-title"><img src="/balance-promo.png" alt="CAN MEDIA 300 TL dijital içerik bakiyesi tanıtım görseli"/><div><div className="eyebrow"><span className="eyebrow-dash"/> SHOPIER BAKİYE DESTEĞİ</div><h2 id="balance-title">Bakiyeni kolayca yükle.</h2><p>Shopier bakiyesi ve ödeme adımları hakkında bilgi almak için destek ekibimize ulaş.</p><a className="button-primary" href="/bakiye-yukle">Bakiyeni yükle <ArrowRight size={17}/></a></div></section>
 
       <section className="products-section" id="urunler">
         <div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-dash"/> CAN MEDIA SEÇKİSİ</div><h2>Öne çıkan <span>ürünler.</span></h2><p>Oyun deneyimini tamamlayacak dijital favorilerini keşfet.</p></div><a className="all-products" href="#urunler">Tüm ürünler <ArrowRight size={16}/></a></div>
