@@ -1,4 +1,4 @@
-import { boolean, check, integer, jsonb, numeric, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
+import { boolean, check, integer, jsonb, numeric, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
 import { sql } from 'drizzle-orm'
 
 export const users = pgTable('user', {
@@ -29,4 +29,25 @@ export const paymentTransactions = pgTable('payment_transactions', {
 }, (table) => [
   check('payment_transactions_amount_positive', sql`${table.amount} > 0`),
   check('payment_transactions_status_valid', sql`${table.status} IN ('completed', 'unmatched_pending')`),
+])
+
+export type StoreOrderLine = {
+  id: string
+  title: string
+  quantity: number
+  unitPrice: number
+}
+
+export const storeOrders = pgTable('store_orders', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  userId: text('user_id').notNull(),
+  clientRequestId: text('client_request_id').notNull(),
+  items: jsonb('items').$type<StoreOrderLine[]>().notNull(),
+  amount: numeric('amount', { precision: 12, scale: 2, mode: 'number' }).notNull(),
+  status: text('status').notNull().default('completed'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex('store_orders_user_request_unique').on(table.userId, table.clientRequestId),
+  check('store_orders_amount_positive', sql`${table.amount} > 0`),
+  check('store_orders_status_valid', sql`${table.status} IN ('completed')`),
 ])

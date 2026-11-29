@@ -97,7 +97,7 @@ export function Storefront() {
 
       <a className="whatsapp-float" href={contactUrl} target="_blank" rel="noreferrer" aria-label="WhatsApp üzerinden @cankay4 ile iletişime geç"><img className="whatsapp-logo" src="/whatsapp-logo.svg" alt=""/><span>Yardım mı lazım?</span></a>
       <ChatWidget />
-      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} items={cartItems} subtotal={subtotal} onQuantity={updateQuantity}/>
+      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} items={cartItems} subtotal={subtotal} onQuantity={updateQuantity} onPurchaseComplete={() => setCart({})}/>
       {selected && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null) }}><section className="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title"><button className="icon-button modal-close" onClick={() => setSelected(null)} aria-label="Detayı kapat"><X/></button><div className={`product-visual ${selected.visual} detail-visual`}><span className="visual-orbit"/><span className="visual-symbol">{selected.symbol}</span><span className="visual-label">CAN MEDIA / DIGITAL</span></div><span className="product-category">{selected.category}</span><h2 id="detail-title">{selected.title}</h2><p>{selected.description}</p><div className="detail-bottom"><strong>{selected.price.toLocaleString('tr-TR')} ₺</strong><button className="button-primary" onClick={() => { addToCart(selected); setSelected(null); setCartOpen(true) }}>Sepete ekle <Plus size={17}/></button></div></section></div>}
     </main>
   )

@@ -87,3 +87,20 @@ a { color: inherit; text-decoration: none; }
 .why-card p { margin: 0; color: #aaa4b1; font-size: 11px; line-height: 1.75; }
 @media (max-width: 640px) { .why-section { width: calc(100% - 34px); margin-bottom: 48px; }.why-heading h2 { font-size: 27px; }.why-section .trust-strip { margin: 18px 0; }.why-grid { grid-template-columns: 1fr; gap: 10px; }.why-card { padding: 18px; }.why-card p { font-size: 10px; } }
 @media (max-width: 640px) { .support-chat-launcher { right: 14px; bottom: 77px; min-height: 43px; padding: 0 14px; font-size: 10px; }.support-chat-launcher-open { right: 20px; bottom: 85px; width: 38px; min-height: 38px; }.support-chat { right: 12px; bottom: 132px; width: calc(100vw - 24px); height: min(590px,calc(100dvh - 176px)); min-height: 355px; border-radius: 15px; }.support-chat-header { min-height: 64px; }.support-chat-messages { padding: 13px 13px 10px; } }
+.checkout-feedback { margin: 12px 0 4px; padding: 12px; border: 1px solid #8b5a35; border-radius: 9px; background: #24170f; color: #f4d5bd; font-size: 11px; line-height: 1.6; }
+.checkout-feedback p { margin: 0; }
+.checkout-recovery-link { display: inline-flex; margin-top: 8px; color: #d0b7ff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.checkout-button:disabled { cursor: wait; opacity: .75; }
+.checkout-spinner { animation: checkout-spin 1s linear infinite; }
+@keyframes checkout-spin { to { transform: rotate(360deg); } }
+.checkout-success { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
+.checkout-success-icon { display: grid; width: 58px; height: 58px; place-items: center; margin-bottom: 4px; border: 1px solid #8c69bd; border-radius: 18px; background: #281b3d; color: #c7a8ff; }
+.checkout-success-icon svg { width: 28px; height: 28px; }
+.checkout-success h3 { margin: 0; font-size: 22px; letter-spacing: -.04em; }
+.checkout-success > p { margin: 0; color: #aaa4b1; font-size: 12px; }
+.checkout-order-reference { display: flex; flex-direction: column; gap: 6px; width: 100%; margin: 8px 0; padding: 13px; border: 1px solid #302a3b; border-radius: 9px; background: #15121c; text-align: left; }
+.checkout-order-reference span { color: #9992a3; font-size: 9px; letter-spacing: .1em; }
+.checkout-order-reference strong { overflow-wrap: anywhere; color: #e7d9ff; font-size: 11px; }
+.checkout-balance { display: flex; align-items: center; justify-content: center; gap: 7px; }
+.checkout-balance svg { width: 15px; height: 15px; color: #bc9aff; }
+.checkout-success-button { margin-top: 10px; }
