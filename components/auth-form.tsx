@@ -20,6 +20,20 @@ export function AuthForm({ mode, callbackURL }: AuthFormProps) {
   const [verificationNotice, setVerificationNotice] = useState(false)
   const isSignUp = mode === 'sign-up'
 
+  async function handleGoogleSignIn() {
+    setBusy(true)
+    setErrorMessage('')
+
+    try {
+      const result = await authClient.signIn.social({ provider: 'google', callbackURL })
+      if (result.error) throw new Error('Google ile giriş başlatılamadı. Lütfen tekrar deneyin.')
+    } catch {
+      setErrorMessage('Google ile giriş başlatılamadı. Lütfen tekrar deneyin.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setBusy(true)
@@ -76,6 +90,12 @@ export function AuthForm({ mode, callbackURL }: AuthFormProps) {
             <Link href={`/sign-in?callbackURL=${encodeURIComponent(callbackURL)}`} className="button-primary">Giriş sayfasına dön</Link>
           </div>
         ) : (
+          <>
+          <button className="auth-google-button" type="button" onClick={handleGoogleSignIn} disabled={busy}>
+            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" />
+            Google ile {isSignUp ? 'hesap oluştur' : 'giriş yap'}
+          </button>
+          <div className="auth-divider" aria-hidden="true">veya e-posta ile</div>
           <form className="auth-form" onSubmit={handleSubmit} onKeyDown={guardImeEnter}>
             {isSignUp && <>
               <label htmlFor="account-name">Ad soyad</label>
@@ -93,6 +113,7 @@ export function AuthForm({ mode, callbackURL }: AuthFormProps) {
               {busy ? 'İşleniyor…' : isSignUp ? 'Hesap oluştur' : 'Giriş yap'}
             </button>
           </form>
+          </>
         )}
 
         {!verificationNotice && <p className="auth-switch">

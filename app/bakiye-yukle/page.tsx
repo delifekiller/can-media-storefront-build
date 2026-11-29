@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { desc, eq } from 'drizzle-orm'
+import { and, count, desc, eq, sql } from 'drizzle-orm'
 import { BalanceDashboard } from '@/components/balance-dashboard'
 import { auth } from '@/lib/auth'
 import { isAdminUser } from '@/lib/admin-auth'
@@ -40,5 +40,18 @@ export default async function BalancePage() {
     .orderBy(desc(paymentTransactions.createdAt))
     .limit(50)
 
-  return <BalanceDashboard account={{ ...account, email: accountEmail }} transactions={transactions} isAdmin={isAdminUser(session.user)} />
+  const [loyaltyStats] = await db
+    .select({
+      experiencePoints: sql<number>`COALESCE(FLOOR(SUM(${paymentTransactions.amount})), 0)::int`,
+      completedPayments: count(paymentTransactions.id),
+    })
+    .from(paymentTransactions)
+    .where(and(eq(paymentTransactions.userId, session.user.id), eq(paymentTransactions.status, 'completed')))
+
+  return <BalanceDashboard
+    account={{ ...account, email: accountEmail }}
+    transactions={transactions}
+    loyalty={{ experiencePoints: loyaltyStats?.experiencePoints ?? 0, completedPayments: loyaltyStats?.completedPayments ?? 0 }}
+    isAdmin={isAdminUser(session.user)}
+  />
 }

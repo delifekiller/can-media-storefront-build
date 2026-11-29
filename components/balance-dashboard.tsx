@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowLeft, ArrowUpRight, Clock3, ShieldCheck, WalletCards } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Award, Clock3, Medal, ShieldCheck, Sparkles, Trophy, WalletCards } from 'lucide-react'
 import { SignOutButton } from '@/components/sign-out-button'
 
 type BalanceAccount = {
@@ -16,6 +16,28 @@ type BalanceTransaction = {
   status: string
   createdAt: Date
 }
+
+type CustomerLoyalty = {
+  experiencePoints: number
+  completedPayments: number
+}
+
+const customerLevels = [
+  { level: 1, name: 'Acemi', minXp: 0 },
+  { level: 2, name: 'Çaylak', minXp: 250 },
+  { level: 3, name: 'Tecrübeli', minXp: 750 },
+  { level: 4, name: 'Uzman', minXp: 1_500 },
+  { level: 5, name: 'Amatör', minXp: 3_000 },
+  { level: 6, name: 'Usta', minXp: 6_000 },
+  { level: 7, name: 'Elit', minXp: 12_000 },
+]
+
+const paymentBadges = [
+  { title: 'İlk adım', target: 1, icon: Sparkles },
+  { title: 'Devamlı müşteri', target: 5, icon: Medal },
+  { title: 'Sadık müşteri', target: 10, icon: Trophy },
+  { title: 'Efsanevi müşteri', target: 25, icon: Award },
+]
 
 const balancePackages = [50, 100, 300, 500, 1_000]
 
@@ -35,14 +57,25 @@ function getShopierUrl() {
 export function BalanceDashboard({
   account,
   transactions,
+  loyalty,
   isAdmin,
 }: {
   account: BalanceAccount
   transactions: BalanceTransaction[]
+  loyalty: CustomerLoyalty
   isAdmin: boolean
 }) {
   const shopierUrl = getShopierUrl()
   const displayName = account.username ? `@${account.username}` : account.name || account.email
+  const currentLevel = customerLevels.reduce(
+    (current, level) => loyalty.experiencePoints >= level.minXp ? level : current,
+    customerLevels[0],
+  )
+  const currentLevelIndex = customerLevels.findIndex((level) => level.level === currentLevel.level)
+  const nextLevel = customerLevels[currentLevelIndex + 1]
+  const levelProgress = nextLevel
+    ? Math.min(100, Math.round(((loyalty.experiencePoints - currentLevel.minXp) / (nextLevel.minXp - currentLevel.minXp)) * 100))
+    : 100
 
   return (
     <main className="account-page">
@@ -73,6 +106,34 @@ export function BalanceDashboard({
         <section className="account-identity" aria-label="Hesap bilgileri">
           <div><span>E-posta</span><strong>{account.email}</strong></div>
           <div><span>Kullanıcı adı</span><strong>{account.username ? `@${account.username}` : 'Henüz ayarlanmamış'}</strong></div>
+        </section>
+
+        <section className="loyalty-card" aria-labelledby="loyalty-heading">
+          <div className="loyalty-card-header">
+            <div className="loyalty-card-title">
+              <Trophy size={21} aria-hidden="true" />
+              <div><span>MÜŞTERİ LİGİ · SEVİYE {currentLevel.level}</span><h2 id="loyalty-heading">{currentLevel.name}</h2></div>
+            </div>
+            <div className="loyalty-xp"><span>TOPLAM DENEYİM</span><strong>{loyalty.experiencePoints.toLocaleString('tr-TR')} XP</strong></div>
+          </div>
+          <div className="loyalty-progress-copy">
+            <span>{nextLevel ? `Seviye ${nextLevel.level} · ${nextLevel.name}` : 'En üst ligdesin'}</span>
+            <span>{nextLevel ? `${Math.max(0, nextLevel.minXp - loyalty.experiencePoints).toLocaleString('tr-TR')} XP kaldı` : 'Maksimum seviye'}</span>
+          </div>
+          <div className="loyalty-progress" role="progressbar" aria-label="Bir sonraki seviyeye ilerleme" aria-valuemin={0} aria-valuemax={100} aria-valuenow={levelProgress}>
+            <span style={{ width: `${levelProgress}%` }} />
+          </div>
+          <p className="loyalty-note">Her 1 ₺ tutarındaki onaylı Shopier bakiye yüklemesi 1 XP kazandırır. Rozetler tamamlanan ödeme sayına göre açılır.</p>
+          <div className="loyalty-badges" aria-label="Ödeme rozetleri">
+            {paymentBadges.map(({ title, target, icon: BadgeIcon }) => {
+              const earned = loyalty.completedPayments >= target
+              return <div className={`loyalty-badge ${earned ? 'loyalty-badge-earned' : ''}`} key={target} aria-label={`${title}: ${earned ? 'kazanıldı' : `${target} onaylı ödeme gerekli`}`}>
+                <BadgeIcon size={17} aria-hidden="true" />
+                <strong>{title}</strong>
+                <span>{loyalty.completedPayments}/{target} onaylı ödeme</span>
+              </div>
+            })}
+          </div>
         </section>
 
         <section className="balance-packages" aria-labelledby="packages-heading">

@@ -50,11 +50,21 @@ export const auth = betterAuth({
       await sendVerificationEmail(user.email, url)
     },
   },
+  ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+    ? {
+        socialProviders: {
+          google: {
+            clientId: process.env.GOOGLE_CLIENT_ID.trim(),
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET.trim(),
+          },
+        },
+      }
+    : {}),
   user: {
     additionalFields: {
       username: {
         type: 'string',
-        required: true,
+        required: false,
         input: true,
       },
     },
