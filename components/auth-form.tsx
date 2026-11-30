@@ -17,7 +17,6 @@ export function AuthForm({ mode, callbackURL }: AuthFormProps) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
-  const [verificationNotice, setVerificationNotice] = useState(false)
   const isSignUp = mode === 'sign-up'
 
   async function handleGoogleSignIn() {
@@ -52,12 +51,13 @@ export function AuthForm({ mode, callbackURL }: AuthFormProps) {
           callbackURL,
         })
         if (result.error) throw new Error('Kayıt tamamlanamadı. Bilgileri kontrol edip yeniden deneyin.')
-        setVerificationNotice(true)
+        router.replace(callbackURL)
+        router.refresh()
         return
       }
 
       const result = await authClient.signIn.email({ email, password, callbackURL })
-      if (result.error) throw new Error('Giriş başarısız. Bilgileri kontrol edin ve e-posta doğrulamasını tamamlayın.')
+      if (result.error) throw new Error('Giriş başarısız. E-posta ve şifrenizi kontrol edin.')
       router.replace(callbackURL)
       router.refresh()
     } catch (error) {
@@ -83,46 +83,36 @@ export function AuthForm({ mode, callbackURL }: AuthFormProps) {
         <h1 id="auth-title">{isSignUp ? 'Hesabını oluştur.' : 'Tekrar hoş geldin.'}</h1>
         <p className="auth-intro">{isSignUp ? 'Bakiyeni ve sipariş geçmişini tek yerden yönet.' : 'Bakiyene ve yükleme geçmişine güvenle eriş.'}</p>
 
-        {verificationNotice ? (
-          <div className="auth-notice" role="status">
-            <strong>E-posta doğrulaması gerekiyor</strong>
-            <p>Gelen kutunu kontrol et ve CAN MEDIA doğrulama bağlantısını aç. Doğrulama tamamlandıktan sonra giriş yapabilirsin.</p>
-            <Link href={`/sign-in?callbackURL=${encodeURIComponent(callbackURL)}`} className="button-primary">Giriş sayfasına dön</Link>
-          </div>
-        ) : (
-          <>
-          <button className="auth-google-button" type="button" onClick={handleGoogleSignIn} disabled={busy}>
-            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" />
-            Google ile {isSignUp ? 'hesap oluştur' : 'giriş yap'}
+        <button className="auth-google-button" type="button" onClick={handleGoogleSignIn} disabled={busy}>
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" />
+          Google ile {isSignUp ? 'hesap oluştur' : 'giriş yap'}
+        </button>
+        <div className="auth-divider" aria-hidden="true">veya e-posta ile</div>
+        <form className="auth-form" onSubmit={handleSubmit} onKeyDown={guardImeEnter}>
+          {isSignUp && <>
+            <label htmlFor="account-name">Ad soyad</label>
+            <input id="account-name" name="name" autoComplete="name" required maxLength={80} />
+            <label htmlFor="account-username">Kullanıcı adı</label>
+            <input id="account-username" name="username" autoComplete="username" required minLength={3} maxLength={32} pattern="[A-Za-z0-9_.-]+" aria-describedby="username-hint" />
+            <span id="username-hint" className="auth-hint">3–32 karakter; harf, rakam, nokta, tire veya alt çizgi.</span>
+          </>}
+          <label htmlFor="account-email">E-posta adresi</label>
+          <input id="account-email" name="email" type="email" autoComplete="email" required maxLength={320} />
+          <label htmlFor="account-password">Şifre</label>
+          <input id="account-password" name="password" type="password" autoComplete={isSignUp ? 'new-password' : 'current-password'} required minLength={8} maxLength={128} />
+          {errorMessage && <p className="auth-error" role="alert">{errorMessage}</p>}
+          <button className="button-primary auth-submit" type="submit" disabled={busy}>
+            {busy ? 'İşleniyor…' : isSignUp ? 'Hesap oluştur' : 'Giriş yap'}
           </button>
-          <div className="auth-divider" aria-hidden="true">veya e-posta ile</div>
-          <form className="auth-form" onSubmit={handleSubmit} onKeyDown={guardImeEnter}>
-            {isSignUp && <>
-              <label htmlFor="account-name">Ad soyad</label>
-              <input id="account-name" name="name" autoComplete="name" required maxLength={80} />
-              <label htmlFor="account-username">Kullanıcı adı</label>
-              <input id="account-username" name="username" autoComplete="username" required minLength={3} maxLength={32} pattern="[A-Za-z0-9_.-]+" aria-describedby="username-hint" />
-              <span id="username-hint" className="auth-hint">3–32 karakter; harf, rakam, nokta, tire veya alt çizgi.</span>
-            </>}
-            <label htmlFor="account-email">E-posta adresi</label>
-            <input id="account-email" name="email" type="email" autoComplete="email" required maxLength={320} />
-            <label htmlFor="account-password">Şifre</label>
-            <input id="account-password" name="password" type="password" autoComplete={isSignUp ? 'new-password' : 'current-password'} required minLength={8} maxLength={128} />
-            {errorMessage && <p className="auth-error" role="alert">{errorMessage}</p>}
-            <button className="button-primary auth-submit" type="submit" disabled={busy}>
-              {busy ? 'İşleniyor…' : isSignUp ? 'Hesap oluştur' : 'Giriş yap'}
-            </button>
-          </form>
-          </>
-        )}
+        </form>
 
-        {!verificationNotice && <p className="auth-switch">
+        <p className="auth-switch">
           {isSignUp ? 'Zaten hesabın var mı?' : 'Henüz hesabın yok mu?'}{' '}
           <Link href={`${isSignUp ? '/sign-in' : '/sign-up'}?callbackURL=${encodeURIComponent(callbackURL)}`}>
             {isSignUp ? 'Giriş yap' : 'Hesap oluştur'}
           </Link>
-        </p>}
-        <p className="auth-security"><ShieldCheck size={13} /> SMS doğrulaması gerekmez. E-posta doğrulaması ve güvenli oturum koruması etkindir.</p>
+        </p>
+        <p className="auth-security"><ShieldCheck size={13} /> Güvenli oturum koruması etkindir.</p>
       </section>
     </main>
   )

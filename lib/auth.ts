@@ -1,33 +1,6 @@
 import { betterAuth } from 'better-auth'
 import { pool } from '@/lib/db'
 
-const resendDomain = process.env.RESEND_EMAIL_DOMAIN
-const senderAddress = resendDomain
-  ? resendDomain.includes('@') ? resendDomain : `CAN MEDIA <no-reply@${resendDomain}>`
-  : null
-
-async function sendVerificationEmail(to: string, url: string) {
-  const apiKey = process.env.RESEND_API_KEY
-  if (!apiKey || !senderAddress) throw new Error('Email verification sender is not configured')
-
-  const response = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      from: senderAddress,
-      to: [to],
-      subject: 'CAN MEDIA e-posta adresini doğrula',
-      text: `Hesabını doğrulamak için şu bağlantıyı aç: ${url}`,
-    }),
-    cache: 'no-store',
-  })
-
-  if (!response.ok) throw new Error(`Verification email delivery failed (${response.status})`)
-}
-
 const authBaseURL =
   process.env.VERCEL_ENV === 'production'
     ? 'https://www.canmediashop.com'
@@ -46,15 +19,6 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     autoSignIn: true,
-    requireEmailVerification: true,
-  },
-  emailVerification: {
-    sendOnSignUp: true,
-    sendOnSignIn: true,
-    autoSignInAfterVerification: true,
-    sendVerificationEmail: async ({ user, url }) => {
-      await sendVerificationEmail(user.email, url)
-    },
   },
   ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
     ? {
