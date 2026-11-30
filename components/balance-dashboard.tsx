@@ -98,7 +98,7 @@ export function BalanceDashboard({
           <div className="balance-total">
             <span>MEVCUT BAKİYE</span>
             <strong>{(account.balance ?? 0).toLocaleString('tr-TR', { minimumFractionDigits: 2 })} <small>₺</small></strong>
-            <span className="verified-label"><ShieldCheck size={14} /> Doğrulanmış hesap</span>
+            <span className="verified-label"><ShieldCheck size={14} /> Güvenli oturum</span>
           </div>
         </section>
 
