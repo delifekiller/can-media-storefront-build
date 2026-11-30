@@ -16,7 +16,6 @@ export const metadata: Metadata = {
 export default async function BalancePage() {
   const session = await auth.api.getSession({ headers: await headers() })
   if (!session?.user) redirect('/sign-in?callbackURL=%2Fbakiye-yukle')
-  if (!session.user.emailVerified) redirect('/sign-in?callbackURL=%2Fbakiye-yukle')
 
   const [account] = await db
     .select({ id: users.id, email: users.email, name: users.name, username: users.username, balance: users.balance })
