@@ -1,10 +1,11 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { ArrowRight, Gamepad2, Globe2, Headphones, Menu, Plus, Search, Send, ShieldCheck, ShoppingBag, Sparkles, Star, X, Zap } from 'lucide-react'
+import { ArrowRight, Gamepad2, Headphones, Menu, Plus, Search, Send, ShieldCheck, ShoppingBag, Sparkles, Star, X, Zap } from 'lucide-react'
 import { CartDrawer } from '@/components/storefront/cart-drawer'
 import { ChatWidget } from '@/components/storefront/chat-widget'
 import { ProductCard } from '@/components/storefront/product-card'
+import NumberCatalogSection from '@/components/sms/NumberCatalogSection'
 import { products, type Product } from '@/lib/products'
 import { createTelegramLink, createWhatsAppLink } from '@/lib/contact'
 
@@ -78,7 +79,7 @@ export function Storefront() {
         {visibleProducts.length ? <div className="product-grid">{visibleProducts.map((product) => <ProductCard key={product.id} product={product} onAdd={addToCart} onDetails={setSelected}/>)}</div> : <div className="empty-results"><Search size={24}/><p>Aramana uygun ürün bulamadık.</p><button onClick={() => { setQuery(''); setCategory('Tümü') }}>Filtreleri temizle</button></div>}
       </section>
 
-      <section className="virtual-numbers-section" id="sanal-numara" aria-labelledby="virtual-numbers-title"><div className="virtual-numbers-card"><div className="virtual-number-icon"><Globe2 size={24}/></div><div className="virtual-number-copy"><div className="eyebrow"><span className="eyebrow-dash"/> YAKINDA</div><h2 id="virtual-numbers-title">Sanal numara kataloğu</h2><p>Ülke ve hizmet seçenekleri sağlayıcı API’si bağlandığında burada canlı olarak listelenecek. Şimdilik katalogda doğrulanmış stok veya fiyat gösterilmiyor.</p></div><span className="virtual-number-status"><i/> API bağlantısı bekleniyor</span></div></section>
+      <NumberCatalogSection />
       <section className="contact-banner" id="iletisim"><div className="contact-orb" aria-hidden="true"/><div><div className="eyebrow"><span className="eyebrow-dash"/> BİR MESAJ KADAR YAKIN</div><h2>Aklında bir şey mi var?</h2><p>WhatsApp veya Telegram üzerinden bize yaz.</p></div><div className="contact-actions"><a href={contactUrl} target="_blank" rel="noreferrer" className="button-primary">WhatsApp&apos;tan yaz <img className="whatsapp-logo" src="/whatsapp-logo.svg" alt=""/></a><a href={telegramUrl} target="_blank" rel="noreferrer" className="button-telegram"><img className="telegram-profile-image" src="/community-member.png" alt="Telegram profil fotoğrafı"/>Telegram&apos;dan yaz <Send size={17}/></a></div></section>
 
       <footer className="site-footer"><a href="#anasayfa" className="brand"><span className="brand-mark">CM</span><span className="brand-name">CAN<span>MEDIA</span></span></a><p>Dijital oyun dünyasında yanında.</p><div className="footer-links"><a href="#mesafeli">Mesafeli Satış</a><a href="#iade">İade Koşulları</a><a href="#gizlilik">Gizlilik</a><a href={contactUrl} target="_blank" rel="noreferrer"><img className="whatsapp-logo" src="/whatsapp-logo.svg" alt=""/> WhatsApp</a><a href={telegramUrl} target="_blank" rel="noreferrer">Telegram</a></div><small>© {new Date().getFullYear()} CAN MEDIA. Tüm hakları saklıdır.</small></footer>

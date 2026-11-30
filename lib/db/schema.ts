@@ -1,4 +1,4 @@
-import { boolean, check, integer, jsonb, numeric, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
+import { bigint, boolean, check, index, integer, jsonb, numeric, pgTable, text, timestamp, uuid, uniqueIndex } from 'drizzle-orm/pg-core'
 import { sql } from 'drizzle-orm'
 
 export const users = pgTable('user', {
@@ -29,4 +29,42 @@ export const paymentTransactions = pgTable('payment_transactions', {
 }, (table) => [
   check('payment_transactions_amount_positive', sql`${table.amount} > 0`),
   check('payment_transactions_status_valid', sql`${table.status} IN ('completed', 'unmatched_pending')`),
+])
+
+export const smsOrders = pgTable('sms_orders', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'restrict' }),
+  clientRequestId: text('client_request_id').notNull(),
+  provider: text('provider').notNull().default('turonay'),
+  service: text('service').notNull(),
+  country: text('country').notNull(),
+  providerOrderId: text('provider_order_id'),
+  phone: text('phone'),
+  status: text('status').notNull().default('PROVISIONING'),
+  chargedAmountTry: numeric('charged_amount_try', { precision: 12, scale: 2, mode: 'number' }).notNull(),
+  providerCostTry: numeric('provider_cost_try', { precision: 12, scale: 2, mode: 'number' }),
+  code: text('code'),
+  smsText: text('sms_text'),
+  codeReceivedAt: timestamp('code_received_at', { withTimezone: true }),
+  expiresAt: timestamp('expires_at', { withTimezone: true }),
+  refundedAt: timestamp('refunded_at', { withTimezone: true }),
+  lastCheckedAt: timestamp('last_checked_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [
+  uniqueIndex('sms_orders_user_req_uq').on(t.userId, t.clientRequestId),
+  index('sms_orders_status_exp_idx').on(t.status, t.expiresAt),
+  index('sms_orders_provider_id_idx').on(t.provider, t.providerOrderId),
+  check('sms_orders_amount_positive', sql`${t.chargedAmountTry} > 0`),
+])
+
+export const smsLedger = pgTable('sms_ledger', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  userId: text('user_id').notNull(),
+  orderId: uuid('order_id').notNull().references(() => smsOrders.id, { onDelete: 'restrict' }),
+  type: text('type').notNull(), // SMS_CHARGE | SMS_REFUND
+  amountTry: numeric('amount_try', { precision: 12, scale: 2, mode: 'number' }).notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [
+  uniqueIndex('sms_ledger_order_type_uq').on(t.orderId, t.type), // çifte kesim / çifte iade engeli
 ])
