@@ -49,6 +49,10 @@ export function Storefront() {
           <nav className="desktop-nav" aria-label="Ana navigasyon">
             <a className="nav-active" href="#urunler">Mağaza</a><a href="#neden-biz">Neden biz?</a><a href="#sanal-numara">Sanal numara</a><a href="#iletisim">İletişim</a>
           </nav>
+          <nav className="header-auth-links" aria-label="Hesap işlemleri">
+            <a href="/sign-in">Giriş yap</a>
+            <a className="header-signup-link" href="/sign-up">Kayıt ol</a>
+          </nav>
           <label className="header-search"><Search size={16} aria-hidden="true"/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ürün ara..." aria-label="Ürün ara"/><kbd>⌘ K</kbd></label>
           <button className="cart-trigger" onClick={() => setCartOpen(true)} aria-label={`Sepeti aç, ${cartCount} ürün`}><ShoppingBag size={18}/><span className="cart-label">Sepet</span><span className="cart-count">{cartCount}</span></button>
           <a className="header-contact" href={contactUrl} target="_blank" rel="noreferrer"><img className="whatsapp-logo" src="/whatsapp-logo.svg" alt=""/><span>WhatsApp</span></a><a className="header-telegram" href={telegramUrl} target="_blank" rel="noreferrer" aria-label="Telegram iletişim"><Send size={15}/><span>Telegram</span></a>
